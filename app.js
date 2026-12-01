@@ -158,7 +158,8 @@ var UIController = (function(){
 		percentageLabel: '.budget__expenses--percentage',
 		container:'.container',
 		expensesPercLabel: '.item__percentage',
-		dateLabel: '.budget__title--month'
+		dateLabel: '.budget__title--month',
+		sampleBtn: '.add__sample'
 		
 	};
 
@@ -179,14 +180,23 @@ var UIController = (function(){
 
 		int = numSplit[0];
 
-		if(int.length > 3){
-			int = int.substr(0,int.length - 3) + ',' + int.substr(int.length - 3, 3);
-		}
+		// thousands separators for every group (1234567.8 -> 1,234,567.80)
+		int = int.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
 		dec = numSplit[1];
 
-		return (type === 'exp' ? sign = '-' : sign = '+') + ' ' + int + '.' + dec;
+		return (type === 'exp' ? '-' : '+') + ' ' + int + '.' + dec;
 
+	};
+
+	// escape user-entered text before it goes into an HTML string
+	var escapeHTML = function(str){
+		return String(str)
+			.replace(/&/g,'&amp;')
+			.replace(/</g,'&lt;')
+			.replace(/>/g,'&gt;')
+			.replace(/"/g,'&quot;')
+			.replace(/'/g,'&#39;');
 	};
 
 	var nodeListForEach = function(list,callback){
@@ -204,7 +214,7 @@ var UIController = (function(){
 		getInput: function(){
 			return{
 				type: document.querySelector(DOMstrings.inputType).value,
-				description: document.querySelector(DOMstrings.inputDescription).value,
+				description: document.querySelector(DOMstrings.inputDescription).value.trim(),
 				value: parseFloat(document.querySelector(DOMstrings.inputValue).value)
 			};
 		},
@@ -225,8 +235,9 @@ var UIController = (function(){
 
 			// Replace the placeholder text with some actual data
 			newHtml = html.replace('%id%',obj.id);
-			newHtml = newHtml.replace('%description%', obj.description);
-			newHtml = newHtml.replace('%value%', formatNumber(obj.value,type));
+			// use replacer functions so '$' in user text is not treated as a pattern
+			newHtml = newHtml.replace('%description%', function(){ return escapeHTML(obj.description); });
+			newHtml = newHtml.replace('%value%', function(){ return formatNumber(obj.value,type); });
 
 
 			// Insert the HTML into the DOM
@@ -235,8 +246,10 @@ var UIController = (function(){
 
 		deleteListItem: function(selectorID){
 			var el = document.getElementById(selectorID);
-		
-			el.parentNode.removeChild(el);
+
+			if(el){
+				el.parentNode.removeChild(el);
+			}
 		},
 
 		clearFields: function(){
@@ -255,13 +268,14 @@ var UIController = (function(){
 
 		displayBudget: function(obj){
 			var type;
-			obj.budget > 0 ? type = 'inc' : type = 'exp';
+			// a zero budget is shown as "+ 0.00", only a deficit gets "-"
+			type = obj.budget >= 0 ? 'inc' : 'exp';
 
 			document.querySelector(DOMstrings.budgetLabel).textContent = formatNumber(obj.budget,type);
 			document.querySelector(DOMstrings.incomeLabel).textContent = formatNumber(obj.totalInc,'inc');
 			document.querySelector(DOMstrings.expensesLabel).textContent = formatNumber(obj.totalExp,'exp');
 
-			if(obj.percentage > 0){
+			if(obj.percentage >= 0){
 				document.querySelector(DOMstrings.percentageLabel).textContent =  obj.percentage + '%';
 			}else{
 				document.querySelector(DOMstrings.percentageLabel).textContent = '---';
@@ -277,7 +291,7 @@ var UIController = (function(){
 
 			nodeListForEach(fields,function(current,index){
 
-				if(percentages[index] > 0){
+				if(percentages[index] >= 0){
 					current.textContent = percentages[index] + '%';
 				}else{
 					current.textContent = '---';
@@ -295,10 +309,13 @@ var UIController = (function(){
 			months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 			month = now.getMonth();
 
-			document.querySelector(DOMstrings.dateLabel).textContent = month + ' ' + year;
+			document.querySelector(DOMstrings.dateLabel).textContent = months[month] + ' ' + year;
 		},
 
 		changedType: function(){
+			// set (not toggle) the red state from the current value, so it can
+			// never get out of sync, e.g. when the browser restores the select
+			var isExp = document.querySelector(DOMstrings.inputType).value === 'exp';
 
 			var fields = document.querySelectorAll(
 				DOMstrings.inputType + ',' +
@@ -307,10 +324,10 @@ var UIController = (function(){
 			);
 
 			nodeListForEach(fields,function(cur){
-				cur.classList.toggle('red-focus');
+				cur.classList[isExp ? 'add' : 'remove']('red-focus');
 			});
 
-			document.querySelector(DOMstrings.inputBtn).classList.toggle('red');
+			document.querySelector(DOMstrings.inputBtn).classList[isExp ? 'add' : 'remove']('red');
 		},
 
 		getDOMstrings: function(){
@@ -341,6 +358,7 @@ var controller = (function(budgetCtrl,UICtrl){
 		});
 
 		document.querySelector(DOM.container).addEventListener('click',ctrlDeleteItem);
+		document.querySelector(DOM.sampleBtn).addEventListener('click',ctrlLoadSample);
 		document.querySelector(DOM.inputType).addEventListener('change',UICtrl.changedType);
 
 	}
@@ -348,7 +366,7 @@ var controller = (function(budgetCtrl,UICtrl){
 	var updateBudget = function(){
 
 		// 1. Calculate the budget
-		budgetController.calculateBudget();
+		budgetCtrl.calculateBudget();
 
 		// 2. Return the budget
 		var budget = budgetCtrl.getBudget();
@@ -378,15 +396,19 @@ var controller = (function(budgetCtrl,UICtrl){
 		// 1. Get the filled input data
 		input = UICtrl.getInput();
 
-		if(input.description !== "" && !isNaN(input.value) && input.value > 0){
+		// isFinite also rejects NaN and huge inputs such as 1e400 (Infinity)
+		if(input.description !== "" && isFinite(input.value) && input.value > 0){
+			// store cents-exact values so totals do not drift (0.1 + 0.2)
+			input.value = Math.round(input.value * 100) / 100;
+
 			// 2. Add the item to the budget controller
-			newItem = budgetController.addItem(input.type,input.description,input.value);
+			newItem = budgetCtrl.addItem(input.type,input.description,input.value);
 	
 			// 3. Add the item to the UI
-			UIController.addListItem(newItem,input.type);
+			UICtrl.addListItem(newItem,input.type);
 	
 			// 4. Clear the fields
-			UIController.clearFields();
+			UICtrl.clearFields();
 	
 			// 5. Calculate and update budget
 			updateBudget();
@@ -395,16 +417,47 @@ var controller = (function(budgetCtrl,UICtrl){
 			updatePercentages();
 	
 		}
+	};
 
-		console.log("IT WORKS");
-	}
+	// demo helper: fill the lists with a few example entries
+	var sampleData = [
+		['inc','Salary',4200],
+		['inc','Freelance project',850.5],
+		['inc','Sold old bike',120],
+		['exp','Apartment rent',1350],
+		['exp','Groceries',435.28],
+		['exp','Utilities',142.9],
+		['exp','Gym membership',39.99]
+	];
+
+	var ctrlLoadSample = function(){
+		sampleData.forEach(function(row){
+			var newItem = budgetCtrl.addItem(row[0],row[1],row[2]);
+			UICtrl.addListItem(newItem,row[0]);
+		});
+		updateBudget();
+		updatePercentages();
+		this.style.display = 'none';
+	};
 
 	var ctrlDeleteItem = function(e){
 		var itemID,splitID,type,ID;
 
-		itemID = e.target.parentNode.parentNode.parentNode.parentNode.id;
-		
-		if(itemID){
+		// only react to clicks on a delete button (or its icon), then walk up to
+		// the list item instead of relying on a fixed parentNode depth
+		var el = e.target;
+		while(el && el !== this && !(el.classList && el.classList.contains('item__delete--btn'))){
+			el = el.parentNode;
+		}
+		if(!el || el === this){
+			return;
+		}
+		while(el && !(el.classList && el.classList.contains('item'))){
+			el = el.parentNode;
+		}
+		itemID = el ? el.id : '';
+
+		if(/^(inc|exp)-\d+$/.test(itemID)){
 
 			splitID = itemID.split('-');
 			type = splitID[0];
@@ -424,8 +477,8 @@ var controller = (function(budgetCtrl,UICtrl){
 
 	return{
 		init: function(){
-			console.log("App has started.");
 			UICtrl.displayMonth();
+			UICtrl.changedType();
 			UICtrl.displayBudget({
 				budget: 0,
 				totalInc: 0,
