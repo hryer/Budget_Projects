@@ -276,3 +276,23 @@ h2 {
 .unpaid .item__percentage { box-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.1); }
 .unpaid:hover .item__description { font-weight: 900; }
 
+
+/***** DEMO: sample data button *****/
+.add__extra {
+    text-align: center;
+    margin-top: 8px;
+}
+
+.add__sample {
+    background: none;
+    border: none;
+    color: #28B9B5;
+    font-family: inherit;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+
+.add__sample:hover { text-decoration: underline; }
+.add__sample:focus { outline: none; }
