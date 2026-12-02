@@ -41,7 +41,8 @@ docker stop budgety
 
 It covers page health (no console errors or failed requests, all assets 200,
 `/healthz`), every flow (add income/expense, validation errors, sample data,
-delete, deficit, escaping), keyboard behaviour, a mobile pass at 360/390 px with
+delete, deficit, escaping, the daily allowance and spent/left split, the live
+"available after this entry" preview, share-of-income bars), keyboard behaviour, a mobile pass at 360/390 px with
 no horizontal overflow, and a run behind a `/demo/budget_projects/`
 prefix-stripping proxy like the live edge.
 
