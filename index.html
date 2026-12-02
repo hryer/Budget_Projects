@@ -1,127 +1,114 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <link href="https://fonts.googleapis.com/css?family=Open+Sans:100,300,400,600" rel="stylesheet" type="text/css">
-        <link href="vendor/ionicons/css/ionicons.min.css" rel="stylesheet" type="text/css">
-        <link type="text/css" rel="stylesheet" href="style.css">
-        <title>Budgety</title>
-    </head>
-    <body>
-        
-        <div class="top">
-            <div class="budget">
-                <div class="budget__title">
-                    Available Budget in <span class="budget__title--month">%Month%</span>:
-                </div>
-                
-                <div class="budget__value">+ 2,345.64</div>
-                
-                <div class="budget__income clearfix">
-                    <div class="budget__income--text">Income</div>
-                    <div class="right">
-                        <div class="budget__income--value">+ 4,300.00</div>
-                        <div class="budget__income--percentage">&nbsp;</div>
-                    </div>
-                </div>
-                
-                <div class="budget__expenses clearfix">
-                    <div class="budget__expenses--text">Expenses</div>
-                    <div class="right clearfix">
-                        <div class="budget__expenses--value">- 1,954.36</div>
-                        <div class="budget__expenses--percentage">45%</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        
-        
-        <div class="bottom">
-            <div class="add">
-                <div class="add__container">
-                    <select class="add__type">
-                        <option value="inc" selected>+</option>
-                        <option value="exp">-</option>
-                    </select>
-                    <input type="text" class="add__description" placeholder="Add description">
-                    <input type="number" class="add__value" placeholder="Value">
-                    <button class="add__btn" aria-label="Add item"><i class="ion-ios-checkmark-outline"></i></button>
-                </div>
-                <div class="add__extra">
-                    <button type="button" class="add__sample">Load sample data</button>
-                </div>
-            </div>
-            
-            <div class="container clearfix">
-                <div class="income">
-                    <h2 class="icome__title">Income</h2>
-                    
-                    <div class="income__list">
-                       
-                        <!--
-                        <div class="item clearfix" id="income-0">
-                            <div class="item__description">Salary</div>
-                            <div class="right clearfix">
-                                <div class="item__value">+ 2,100.00</div>
-                                <div class="item__delete">
-                                    <button class="item__delete--btn"><i class="ion-ios-close-outline"></i></button>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="item clearfix" id="income-1">
-                            <div class="item__description">Sold car</div>
-                            <div class="right clearfix">
-                                <div class="item__value">+ 1,500.00</div>
-                                <div class="item__delete">
-                                    <button class="item__delete--btn"><i class="ion-ios-close-outline"></i></button>
-                                </div>
-                            </div>
-                        </div>
-                        -->
-                        
-                    </div>
-                </div>
-                
-                
-                
-                <div class="expenses">
-                    <h2 class="expenses__title">Expenses</h2>
-                    
-                    <div class="expenses__list">
-                       
-                        <!--
-                        <div class="item clearfix" id="expense-0">
-                            <div class="item__description">Apartment rent</div>
-                            <div class="right clearfix">
-                                <div class="item__value">- 900.00</div>
-                                <div class="item__percentage">21%</div>
-                                <div class="item__delete">
-                                    <button class="item__delete--btn"><i class="ion-ios-close-outline"></i></button>
-                                </div>
-                            </div>
-                        </div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Budgety: a small monthly budget tracker. Add income and expenses and see what is left.">
+    <meta name="theme-color" content="#123c33">
+    <title>Budgety</title>
+    <link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <svg class="sprite" aria-hidden="true" focusable="false">
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+        <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></symbol>
+    </svg>
 
-                        <div class="item clearfix" id="expense-1">
-                            <div class="item__description">Grocery shopping</div>
-                            <div class="right clearfix">
-                                <div class="item__value">- 435.28</div>
-                                <div class="item__percentage">10%</div>
-                                <div class="item__delete">
-                                    <button class="item__delete--btn"><i class="ion-ios-close-outline"></i></button>
-                                </div>
-                            </div>
-                        </div>
-                        -->
-                        
-                    </div>
-                </div>
-            </div>
-            
-            
+    <header class="masthead">
+        <div class="masthead__inner">
+            <a class="brand" href="./" aria-label="Budgety home">
+                <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M9 21.5V10.5h7a3 3 0 010 6H9m0 0h8a2.5 2.5 0 010 5H9"/></svg>
+                <span class="brand__name">Budgety</span>
+            </a>
+            <p class="masthead__period"><span class="visually-hidden">Budget period: </span><span class="budget__title--month">This month</span></p>
         </div>
-        
-        <script src="app.js"></script>
-    </body>
+    </header>
+
+    <main class="layout" id="main">
+        <section class="summary" aria-labelledby="summary-title">
+            <h1 class="summary__title" id="summary-title">Available budget</h1>
+            <p class="budget__value" aria-live="polite">+ 0.00</p>
+
+            <div class="meter" role="progressbar" aria-label="Share of income spent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="No income yet">
+                <span class="meter__fill"></span>
+            </div>
+            <p class="meter__caption"><span class="budget__expenses--percentage">---</span> <span class="meter__label">of income spent</span></p>
+
+            <dl class="stats">
+                <div class="stat stat--inc">
+                    <dt class="stat__label"><span class="dot" aria-hidden="true"></span>Income</dt>
+                    <dd class="stat__value budget__income--value">+ 0.00</dd>
+                </div>
+                <div class="stat stat--exp">
+                    <dt class="stat__label"><span class="dot" aria-hidden="true"></span>Expenses</dt>
+                    <dd class="stat__value budget__expenses--value">- 0.00</dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="composer add" aria-labelledby="composer-title">
+            <h2 class="section-title" id="composer-title">New entry</h2>
+            <form class="add__container" novalidate>
+                <fieldset class="add__type">
+                    <legend class="visually-hidden">Entry type</legend>
+                    <input type="radio" name="type" id="type-inc" value="inc" checked>
+                    <label for="type-inc" data-type="inc"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Income</label>
+                    <input type="radio" name="type" id="type-exp" value="exp">
+                    <label for="type-exp" data-type="exp"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg>Expense</label>
+                </fieldset>
+
+                <div class="field field--desc">
+                    <label class="field__label" for="add-description">Description</label>
+                    <input type="text" id="add-description" class="add__description" placeholder="e.g. Salary, Groceries" autocomplete="off" maxlength="120" aria-describedby="add-error">
+                </div>
+
+                <div class="field field--value">
+                    <label class="field__label" for="add-value">Amount</label>
+                    <input type="number" id="add-value" class="add__value" placeholder="0.00" inputmode="decimal" min="0.01" step="0.01" aria-describedby="add-error">
+                </div>
+
+                <button type="submit" class="btn btn--primary add__btn"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span class="add__btn-label">Add income</span></button>
+
+                <p class="add__error" id="add-error" role="alert" hidden><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span class="add__error-text"></span></p>
+            </form>
+            <div class="add__extra">
+                <button type="button" class="btn btn--ghost add__sample"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>Load sample data</button>
+                <p class="add__note">Demo only: nothing is saved, a reload starts empty.</p>
+            </div>
+        </section>
+
+        <div class="container lists">
+            <section class="ledger income" aria-labelledby="income-title">
+                <header class="ledger__head">
+                    <h2 class="section-title icome__title" id="income-title">Income</h2>
+                    <span class="ledger__count income__count" aria-label="0 entries">0</span>
+                </header>
+                <ul class="ledger__list income__list"></ul>
+                <p class="ledger__empty">No income yet. Add your salary or any money coming in this month.</p>
+            </section>
+
+            <section class="ledger expenses" aria-labelledby="expenses-title">
+                <header class="ledger__head">
+                    <h2 class="section-title expenses__title" id="expenses-title">Expenses</h2>
+                    <span class="ledger__count expenses__count" aria-label="0 entries">0</span>
+                </header>
+                <ul class="ledger__list expenses__list"></ul>
+                <p class="ledger__empty">No expenses yet. Each expense shows what share of your income it takes.</p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>Budgety, a vanilla JavaScript budget tracker.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
 </html>
