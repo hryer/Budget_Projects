@@ -136,7 +136,8 @@ var UIController = (function(){
 	var formatNumber = function(num,type){
 		var numSplit = Math.abs(num).toFixed(2).split('.');
 		var int = numSplit[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-		return (type === 'exp' ? '-' : '+') + ' ' + int + '.' + numSplit[1];
+		// no-break space keeps the sign on the same line as the digits
+		return (type === 'exp' ? '-' : '+') + '\u00a0' + int + '.' + numSplit[1];
 	};
 
 	// escape user-entered text before it goes into an HTML string
@@ -227,7 +228,7 @@ var UIController = (function(){
 			$(DOMstrings.budgetLabel).textContent = formatNumber(obj.budget,type);
 			$(DOMstrings.incomeLabel).textContent = formatNumber(obj.totalInc,'inc');
 			$(DOMstrings.expensesLabel).textContent = formatNumber(obj.totalExp,'exp');
-			$(DOMstrings.percentageLabel).textContent = pct >= 0 ? pct + '%' : '---';
+			$(DOMstrings.percentageLabel).textContent = pct >= 0 ? pct + '%' : '\u2014';
 
 			$(DOMstrings.summary).classList.toggle('is-deficit', obj.budget < 0);
 			$(DOMstrings.meterFill).style.width = (pct >= 0 ? Math.min(pct,100) : 0) + '%';
@@ -243,7 +244,7 @@ var UIController = (function(){
 
 		displayPercentages: function(percentages){
 			nodeListForEach(document.querySelectorAll(DOMstrings.expensesPercLabel),function(current,index){
-				current.textContent = percentages[index] >= 0 ? percentages[index] + '%' : '---';
+				current.textContent = percentages[index] >= 0 ? percentages[index] + '%' : '\u2014';
 			});
 		},
 

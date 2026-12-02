@@ -211,6 +211,7 @@ button { cursor: pointer; }
 
 /* ---------- Summary card ---------- */
 .summary {
+    align-self: stretch;
     position: relative;
     overflow: hidden;
     padding: var(--sp-8) var(--sp-6) var(--sp-6);
@@ -559,7 +560,7 @@ button { cursor: pointer; }
 .item:hover { background: #faf7f0; }
 
 .item__description {
-    flex: 1 1 12rem;
+    flex: 1 1 7rem;
     min-width: 0;
     font-weight: 600;
     overflow-wrap: anywhere;
