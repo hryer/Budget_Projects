@@ -245,6 +245,8 @@ var UIController = (function(){
 		displayPercentages: function(percentages){
 			nodeListForEach(document.querySelectorAll(DOMstrings.expensesPercLabel),function(current,index){
 				current.textContent = percentages[index] >= 0 ? percentages[index] + '%' : '\u2014';
+				// share-of-income bar behind the row (Monarch-style cash-flow rows)
+				current.closest('.item').style.setProperty('--share', (percentages[index] >= 0 ? Math.min(percentages[index],100) : 0) + '%');
 			});
 		},
 

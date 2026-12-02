@@ -212,6 +212,8 @@ button { cursor: pointer; }
 /* ---------- Summary card ---------- */
 .summary {
     align-self: stretch;
+    display: flex;
+    flex-direction: column;
     position: relative;
     overflow: hidden;
     padding: var(--sp-8) var(--sp-6) var(--sp-6);
@@ -275,7 +277,8 @@ button { cursor: pointer; }
 }
 
 .stats {
-    margin-top: var(--sp-6);
+    margin-top: auto;
+    padding-top: var(--sp-6);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--sp-3);
@@ -557,6 +560,9 @@ button { cursor: pointer; }
 }
 
 .item:first-child { border-top: 0; }
+.item--exp {
+    background-image: linear-gradient(to right, rgba(176, 64, 44, 0.09) var(--share, 0%), transparent var(--share, 0%));
+}
 .item:hover { background: #faf7f0; }
 
 .item__description {

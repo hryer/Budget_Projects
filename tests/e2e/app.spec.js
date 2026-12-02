@@ -89,6 +89,7 @@ test.describe('budget flows', () => {
     await addItem(page, 'exp', 'Apartment rent', 1050);
     await expect(page.locator('#exp-0 .item__value')).toHaveText(money('-', '1,050.00'));
     await expect(page.locator('#exp-0 .item__percentage')).toHaveText('25%');
+    expect(await page.locator('#exp-0').evaluate((el) => el.style.getPropertyValue('--share'))).toBe('25%');
     await expect(page.locator('.budget__value')).toHaveText(money('+', '3,150.00'));
     await expect(page.locator('.budget__expenses--value')).toHaveText(money('-', '1,050.00'));
     await expect(page.locator('.budget__expenses--percentage')).toHaveText('25%');
