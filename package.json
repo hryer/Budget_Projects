@@ -1,0 +1,12 @@
+{
+  "name": "budget-projects",
+  "private": true,
+  "description": "Budgety static budget tracker: Playwright e2e tests and screenshot script (the app itself has no build step)",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "shots": "playwright test tests/e2e/screenshots.spec.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
