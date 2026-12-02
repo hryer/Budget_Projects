@@ -8,8 +8,8 @@ RUN cp /usr/bin/caddy /usr/bin/caddy.tmp && mv /usr/bin/caddy.tmp /usr/bin/caddy
  && chmod 0755 /usr/bin/caddy
 
 COPY docker/Caddyfile /etc/caddy/Caddyfile
-COPY index.html app.js style.css back.png /srv/
-COPY vendor /srv/vendor
+COPY index.html app.js style.css favicon.svg /srv/
+COPY fonts /srv/fonts
 
 # Caddy state is throwaway (no TLS, admin off); keep it on the /tmp tmpfs so
 # the container only needs a writable /tmp under read_only.
