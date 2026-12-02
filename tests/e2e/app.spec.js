@@ -69,7 +69,7 @@ test.describe('budget flows', () => {
   test.beforeEach(async ({ page }) => { await open(page); });
 
   test('empty state', async ({ page }) => {
-    await expect(page.locator('.budget__title--month')).toHaveText('December 2026');
+    await expect(page.locator('.budget__title--month')).toHaveText('December 2017');
     await expect(page.locator('.budget__value')).toHaveText(money('+', '0.00'));
     await expect(page.locator('.budget__expenses--percentage')).toHaveText('—');
     await expect(page.locator('.income .ledger__empty')).toBeVisible();

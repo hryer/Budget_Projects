@@ -104,6 +104,8 @@ var budgetController = (function(){
 
 // UI CONTROLLER
 var UIController = (function(){
+	var SITE_YEAR = 2017;
+
 	var DOMstrings = {
 		form: '.add__container',
 		inputType: '.add__type',
@@ -293,7 +295,8 @@ var UIController = (function(){
 			var daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
 			period.month = months[now.getMonth()];
 			period.daysLeft = daysInMonth - now.getDate() + 1;
-			$(DOMstrings.dateLabel).textContent = period.month + ' ' + now.getFullYear();
+			// The demo keeps the year the app was made (2017); the month and the days left are today's.
+			$(DOMstrings.dateLabel).textContent = period.month + ' ' + SITE_YEAR;
 		},
 
 		changedType: function(){
