@@ -67,7 +67,8 @@ var budgetController = (function(){
 		calculateBudget: function(){
 			calculateTotal('exp');
 			calculateTotal('inc');
-			data.budget = data.totals.inc - data.totals.exp;
+			// round so a fully spent income is exactly 0, not 1e-13
+			data.budget = Math.round((data.totals.inc - data.totals.exp) * 100) / 100;
 			if(data.totals.inc > 0){
 				data.percentage = Math.round((data.totals.exp / data.totals.inc) * 100);
 			}else{
@@ -127,6 +128,11 @@ var UIController = (function(){
 		container: '.container',
 		expensesPercLabel: '.item__percentage',
 		dateLabel: '.budget__title--month',
+		meterLeft: '.meter__left',
+		daily: '.summary__daily',
+		amountSign: '.amount__sign',
+		preview: '.add__preview',
+		previewValue: '.add__preview-value',
 		sampleBtn: '.add__sample'
 	};
 
@@ -149,6 +155,15 @@ var UIController = (function(){
 			.replace(/"/g,'&quot;')
 			.replace(/'/g,'&#39;');
 	};
+
+	// 1350 -> "1,350.00" (no sign), for running text
+	var formatPlain = function(num){
+		return formatNumber(num,'inc').slice(2);
+	};
+
+	var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+	// days left in the current month, today included (set by displayMonth)
+	var period = { month: '', daysLeft: 1 };
 
 	var nodeListForEach = function(list,callback){
 		for(var i = 0; i < list.length; i++){
@@ -176,7 +191,11 @@ var UIController = (function(){
 			var desc = escapeHTML(obj.description);
 			var html =
 				'<li class="item item--' + type + '" id="' + type + '-' + obj.id + '">' +
-					'<span class="item__description">' + desc + '</span>' +
+					(type === 'exp'
+						// share-of-income bar under the name (YNAB / Copilot category rows)
+						? '<span class="item__main"><span class="item__description">' + desc + '</span>' +
+							'<span class="item__bar" aria-hidden="true"><span class="item__bar-fill"></span></span></span>'
+						: '<span class="item__description">' + desc + '</span>') +
 					'<span class="item__meta">' +
 						'<span class="item__value">' + formatNumber(obj.value,type) + '</span>' +
 						(type === 'exp' ? '<span class="item__percentage">---</span>' : '') +
@@ -200,6 +219,7 @@ var UIController = (function(){
 		clearFields: function(){
 			$(DOMstrings.inputDescription).value = '';
 			$(DOMstrings.inputValue).value = '';
+			$(DOMstrings.preview).hidden = true;
 			$(DOMstrings.inputDescription).focus();
 		},
 
@@ -236,6 +256,25 @@ var UIController = (function(){
 			meter.setAttribute('aria-valuenow', pct >= 0 ? Math.min(pct,100) : 0);
 			meter.setAttribute('aria-valuetext', pct >= 0 ? pct + '% of income spent' : 'No income yet');
 
+			// spent / left split under the meter (Navan budget card)
+			var left = $(DOMstrings.meterLeft);
+			left.hidden = pct < 0;
+			left.textContent = pct > 100 ? (pct - 100) + '% over' : (100 - pct) + '% left';
+
+			// daily allowance (Quicken "left per day", Rocket Money "$/day for the next N days")
+			var daily = $(DOMstrings.daily);
+			var days = period.daysLeft;
+			if(obj.totalInc === 0 && obj.totalExp === 0){
+				daily.textContent = 'Add your income to see how much you can spend each day.';
+			}else if(obj.budget > 0){
+				daily.textContent = 'About ' + formatPlain(obj.budget / days) + ' a day for the ' +
+					(days === 1 ? 'last day' : days + ' days left') + ' in ' + period.month + '.';
+			}else if(obj.budget === 0){
+				daily.textContent = 'Every bit of income is spent: nothing left for the rest of ' + period.month + '.';
+			}else{
+				daily.textContent = 'You are ' + formatPlain(obj.budget) + ' over budget this month.';
+			}
+
 			if(typeof obj.countInc === 'number'){
 				setCount(DOMstrings.incomeCount,obj.countInc);
 				setCount(DOMstrings.expensesCount,obj.countExp);
@@ -245,21 +284,39 @@ var UIController = (function(){
 		displayPercentages: function(percentages){
 			nodeListForEach(document.querySelectorAll(DOMstrings.expensesPercLabel),function(current,index){
 				current.textContent = percentages[index] >= 0 ? percentages[index] + '%' : '\u2014';
-				// share-of-income bar behind the row (Monarch-style cash-flow rows)
+				// width of the share-of-income bar under the expense name
 				current.closest('.item').style.setProperty('--share', (percentages[index] >= 0 ? Math.min(percentages[index],100) : 0) + '%');
 			});
 		},
 
 		displayMonth: function(){
 			var now = new Date();
-			var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-			$(DOMstrings.dateLabel).textContent = months[now.getMonth()] + ' ' + now.getFullYear();
+			var daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+			period.month = months[now.getMonth()];
+			period.daysLeft = daysInMonth - now.getDate() + 1;
+			$(DOMstrings.dateLabel).textContent = period.month + ' ' + now.getFullYear();
 		},
 
 		changedType: function(){
 			var type = $(DOMstrings.inputType + ' input:checked').value;
 			$(DOMstrings.composer).setAttribute('data-mode',type);
 			$(DOMstrings.inputBtnLabel).textContent = type === 'exp' ? 'Add expense' : 'Add income';
+			$(DOMstrings.amountSign).textContent = type === 'exp' ? '\u2212' : '+';
+		},
+
+		// live "available after this entry" line under the form (Monarch "new balance")
+		displayPreview: function(budget){
+			var input = this.getInput();
+			var preview = $(DOMstrings.preview);
+			var value = Math.round(input.value * 100) / 100;
+			if(input.rawValue === '' || !isFinite(value) || value <= 0){
+				preview.hidden = true;
+				return;
+			}
+			var after = Math.round((budget + (input.type === 'exp' ? -value : value)) * 100) / 100;
+			$(DOMstrings.previewValue).textContent = formatNumber(after, after >= 0 ? 'inc' : 'exp');
+			preview.classList.toggle('is-negative', after < 0);
+			preview.hidden = false;
 		},
 
 		getDOMstrings: function(){
@@ -282,9 +339,19 @@ var controller = (function(budgetCtrl,UICtrl){
 		});
 		document.querySelector(DOM.container).addEventListener('click',ctrlDeleteItem);
 		document.querySelector(DOM.sampleBtn).addEventListener('click',ctrlLoadSample);
-		document.querySelector(DOM.inputType).addEventListener('change',UICtrl.changedType);
+		document.querySelector(DOM.inputType).addEventListener('change',function(){
+			UICtrl.changedType();
+			updatePreview();
+		});
 		document.querySelector(DOM.inputDescription).addEventListener('input',UICtrl.clearError);
-		document.querySelector(DOM.inputValue).addEventListener('input',UICtrl.clearError);
+		document.querySelector(DOM.inputValue).addEventListener('input',function(){
+			UICtrl.clearError();
+			updatePreview();
+		});
+	};
+
+	var updatePreview = function(){
+		UICtrl.displayPreview(budgetCtrl.getBudget().budget);
 	};
 
 	var refresh = function(){
@@ -292,6 +359,7 @@ var controller = (function(budgetCtrl,UICtrl){
 		UICtrl.displayBudget(budgetCtrl.getBudget());
 		budgetCtrl.calculatePercentages();
 		UICtrl.displayPercentages(budgetCtrl.getPercentages());
+		updatePreview();
 	};
 
 	var ctrlAddItem = function(){

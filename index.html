@@ -39,7 +39,11 @@
             <div class="meter" role="progressbar" aria-label="Share of income spent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="No income yet">
                 <span class="meter__fill"></span>
             </div>
-            <p class="meter__caption"><span class="budget__expenses--percentage">&mdash;</span> <span class="meter__label">of income spent</span></p>
+            <p class="meter__caption">
+                <span><span class="budget__expenses--percentage">&mdash;</span> <span class="meter__label">of income spent</span></span>
+                <span class="meter__left" hidden></span>
+            </p>
+            <p class="summary__daily">Add your income to see how much you can spend each day.</p>
 
             <dl class="stats">
                 <div class="stat stat--inc">
@@ -71,10 +75,15 @@
 
                 <div class="field field--value">
                     <label class="field__label" for="add-value">Amount</label>
-                    <input type="number" id="add-value" class="add__value" placeholder="0.00" inputmode="decimal" min="0.01" step="0.01" aria-describedby="add-error">
+                    <div class="amount">
+                        <span class="amount__sign" aria-hidden="true">+</span>
+                        <input type="number" id="add-value" class="add__value" placeholder="0.00" inputmode="decimal" min="0.01" step="0.01" aria-describedby="add-error add-preview">
+                    </div>
                 </div>
 
                 <button type="submit" class="btn btn--primary add__btn"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span class="add__btn-label">Add income</span></button>
+
+                <p class="add__preview" id="add-preview" hidden>Available after this entry: <strong class="add__preview-value"></strong></p>
 
                 <p class="add__error" id="add-error" role="alert" hidden><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span class="add__error-text"></span></p>
             </form>

@@ -109,6 +109,54 @@ test.describe('budget flows', () => {
     await expect(page.locator('.add__btn')).toHaveText('Add income');
   });
 
+  test('summary shows spent/left split and a daily allowance for the days left in the month', async ({ page }) => {
+    // the clock is fixed at 2 December 2026, so 30 days are left including today
+    await expect(page.locator('.summary__daily')).toContainText('Add your income');
+    await expect(page.locator('.meter__left')).toBeHidden();
+    await addItem(page, 'inc', 'Salary', 3000);
+    await addItem(page, 'exp', 'Rent', 900);
+    await expect(page.locator('.meter__left')).toHaveText('70% left');
+    await expect(page.locator('.summary__daily')).toHaveText('About 70.00 a day for the 30 days left in December.');
+    await addItem(page, 'exp', 'Car', 2100);
+    await expect(page.locator('.budget__value')).toHaveText(money('+', '0.00'));
+    await expect(page.locator('.summary__daily')).toContainText('nothing left for the rest of December');
+    await addItem(page, 'exp', 'Taxi', 45.5);
+    await expect(page.locator('.meter__left')).toHaveText('2% over');
+    await expect(page.locator('.summary__daily')).toHaveText('You are 45.50 over budget this month.');
+  });
+
+  test('amount field shows the entry sign and a live "available after" preview', async ({ page }) => {
+    const preview = page.locator('.add__preview');
+    await expect(page.locator('.amount__sign')).toHaveText('+');
+    await expect(preview).toBeHidden();
+    await addItem(page, 'inc', 'Salary', 100);
+    await expect(preview).toBeHidden();
+    await setType(page, 'exp');
+    await expect(page.locator('.amount__sign')).toHaveText('−');
+    await page.fill('.add__value', '40');
+    await expect(preview).toHaveText('Available after this entry: ' + money('+', '60.00'));
+    await page.fill('.add__value', '140');
+    await expect(preview).toHaveClass(/is-negative/);
+    await expect(preview.locator('strong')).toHaveText(money('-', '40.00'));
+    // switching the type recalculates the preview
+    await setType(page, 'inc');
+    await expect(preview.locator('strong')).toHaveText(money('+', '240.00'));
+    await page.fill('.add__value', '0');
+    await expect(preview).toBeHidden();
+  });
+
+  test('expense rows carry a share-of-income bar', async ({ page }) => {
+    await page.click('.add__sample');
+    const fill = page.locator('#exp-0 .item__bar-fill');
+    await expect(fill).toBeVisible();
+    const [bar, f] = await Promise.all([
+      page.locator('#exp-0 .item__bar').evaluate((el) => el.getBoundingClientRect().width),
+      fill.evaluate((el) => el.getBoundingClientRect().width),
+    ]);
+    expect(Math.round((f / bar) * 100)).toBe(26);
+    await expect(page.locator('.income__list .item__bar')).toHaveCount(0);
+  });
+
   test('Enter in a field submits the form', async ({ page }) => {
     await page.fill('.add__description', 'Bonus');
     await page.fill('.add__value', '300');

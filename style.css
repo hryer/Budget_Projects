@@ -266,9 +266,28 @@ button { cursor: pointer; }
 
 .meter__caption {
     margin-top: var(--sp-2);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--sp-3);
     font-size: var(--fs-sm);
     color: var(--on-ink-muted);
 }
+
+.meter__left { font-weight: 600; font-variant-numeric: tabular-nums; }
+.meter__left[hidden] { display: none; }
+
+.summary__daily {
+    margin-top: var(--sp-4);
+    padding: var(--sp-3) var(--sp-4);
+    border-radius: var(--r-md);
+    background: rgba(200, 241, 105, 0.12);
+    color: var(--on-ink);
+    font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.summary.is-deficit .summary__daily { background: rgba(255, 138, 112, 0.16); }
 
 .budget__expenses--percentage {
     font-weight: 700;
@@ -337,8 +356,7 @@ button { cursor: pointer; }
     grid-template-columns: minmax(0, 1fr) 160px auto;
     grid-template-areas:
         "type type type"
-        "desc value btn"
-        "error error error";
+        "desc value btn";
     gap: var(--sp-4) var(--sp-3);
     align-items: end;
 }
@@ -407,7 +425,33 @@ button { cursor: pointer; }
     transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.add__value { font-variant-numeric: tabular-nums; }
+.add__value { font-variant-numeric: tabular-nums; padding-left: 36px; -moz-appearance: textfield; appearance: textfield; }
+.add__value::-webkit-inner-spin-button,
+.add__value::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* signed amount field: the sign follows the Income / Expense switch (YNAB) */
+.amount { position: relative; }
+.amount__sign {
+    position: absolute;
+    left: var(--sp-4);
+    top: 50%;
+    transform: translateY(-50%);
+    font-weight: 700;
+    color: var(--mode);
+    pointer-events: none;
+}
+
+/* preview and error take a full-width implicit row only while shown, so a
+   hidden one leaves no empty grid row (and no extra gap) behind */
+.add__preview {
+    grid-column: 1 / -1;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+}
+
+.add__preview strong { color: var(--inc); font-variant-numeric: tabular-nums; }
+.add__preview.is-negative strong { color: var(--danger); }
+.add__preview[hidden] { display: none; }
 
 .add__description::placeholder,
 .add__value::placeholder { color: #8a918b; }
@@ -464,7 +508,7 @@ button { cursor: pointer; }
 .btn--ghost:hover { background: var(--surface-sunk); }
 
 .add__error {
-    grid-area: error;
+    grid-column: 1 / -1;
     display: flex;
     align-items: flex-start;
     gap: var(--sp-2);
@@ -560,9 +604,6 @@ button { cursor: pointer; }
 }
 
 .item:first-child { border-top: 0; }
-.item--exp {
-    background-image: linear-gradient(to right, rgba(176, 64, 44, 0.09) var(--share, 0%), transparent var(--share, 0%));
-}
 .item:hover { background: #faf7f0; }
 
 .item__description {
@@ -570,6 +611,33 @@ button { cursor: pointer; }
     min-width: 0;
     font-weight: 600;
     overflow-wrap: anywhere;
+}
+
+.item__main {
+    flex: 1 1 7rem;
+    min-width: 0;
+    display: grid;
+    gap: 6px;
+}
+
+.item__main .item__description { flex: none; }
+
+.item__bar {
+    display: block;
+    height: 4px;
+    width: min(100%, 200px);
+    border-radius: var(--r-pill);
+    background: var(--surface-sunk);
+    overflow: hidden;
+}
+
+.item__bar-fill {
+    display: block;
+    height: 100%;
+    width: var(--share, 0%);
+    min-width: 2px;
+    border-radius: inherit;
+    background: var(--exp);
 }
 
 .item__meta {
@@ -641,8 +709,7 @@ button { cursor: pointer; }
         grid-template-areas:
             "type type"
             "desc desc"
-            "value btn"
-            "error error";
+            "value btn";
     }
     .add__type { justify-self: stretch; }
     .brand__name { font-size: var(--fs-lg); }
